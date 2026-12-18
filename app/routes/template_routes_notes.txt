@@ -1,0 +1,169 @@
+=====================================
+IMPORTANT TEMPLATE ROUTING NOTE
+=====================================
+
+Current project uses:
+
+1. API Routes
+2. Template Routes
+
+-------------------------------------
+1. API Routes
+-------------------------------------
+
+Used for:
+- JSON response
+- frontend fetch()
+- backend communication
+
+Examples:
+
+/auth/admin/login
+/admin/polls
+/voter/polls/1/vote
+
+These return JSON.
+
+
+-------------------------------------
+2. Template Routes
+-------------------------------------
+
+Used for:
+- rendering HTML pages
+
+Examples:
+
+/admin/dashboard
+/admin/polls/1
+/voter/dashboard
+
+These return render_template().
+
+
+=====================================
+WHY SEPARATE THEM?
+=====================================
+
+This architecture keeps:
+
+- backend clean
+- frontend modular
+- API reusable
+- templates separated from logic
+
+Very important Flask design pattern.
+
+
+=====================================
+CURRENT FLOW
+=====================================
+
+Browser
+   ↓
+Template Route
+   ↓
+HTML Page Loads
+   ↓
+JavaScript fetch()
+   ↓
+API Route
+   ↓
+JSON Response
+   ↓
+UI Updates
+
+
+=====================================
+EXAMPLE
+=====================================
+
+1. User opens:
+
+/admin/dashboard
+
+2. Flask renders:
+
+templates/admin/dashboard.html
+
+3. JavaScript inside dashboard:
+
+fetch("/admin/polls")
+
+4. API returns JSON
+
+5. Dashboard updates dynamically
+
+
+=====================================
+BENEFITS
+=====================================
+
+- cleaner architecture
+- reusable APIs
+- modern frontend behavior
+- easier debugging
+- scalable project structure
+
+
+=====================================
+IMPORTANT
+=====================================
+
+Never put:
+
+- database logic
+- validation logic
+- business logic
+
+inside template routes.
+
+Template routes should ONLY:
+
+- render templates
+
+
+=====================================
+CORRECT RESPONSIBILITY
+=====================================
+
+ROUTES:
+- receive request
+- call service
+- return response
+
+SERVICES:
+- business logic
+
+MODELS:
+- database structure
+
+TEMPLATES:
+- UI only
+
+JAVASCRIPT:
+- frontend interaction
+
+
+=====================================
+PROJECT STATUS
+=====================================
+
+Current project now contains:
+
+✔ Modular Flask Architecture
+✔ OOP Design
+✔ Multi Poll System
+✔ JWT Authentication
+✔ CSV Upload
+✔ Duplicate Prevention
+✔ Validation
+✔ Logging
+✔ Error Handling
+✔ Bootstrap UI
+✔ Dynamic JavaScript Frontend
+✔ Chart.js Results
+✔ Poll Lifecycle Management
+✔ Voter Eligibility Mapping
+✔ Clean Service Layer
+✔ Template/API Separation

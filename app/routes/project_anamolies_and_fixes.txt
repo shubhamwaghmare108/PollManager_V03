@@ -1,0 +1,435 @@
+=====================================
+PROJECT ANOMALIES & FIXES
+=====================================
+
+This file documents architectural issues
+found during project generation and
+their proper fixes.
+
+These are VERY IMPORTANT for maintaining
+a clean Flask architecture.
+
+
+=====================================
+1. MAJOR ANOMALY
+=====================================
+
+PROBLEM:
+--------
+
+Some frontend pages use API routes that
+belong to another role.
+
+Example:
+
+admin/poll_details.html
+
+uses:
+
+/voter/polls/<poll_id>/candidates
+
+to load candidates.
+
+
+WHY THIS IS WRONG
+-----------------
+
+Admin pages should NEVER depend on:
+
+- voter APIs
+- voter permissions
+- voter business logic
+
+
+THIS CREATES:
+-------------
+
+- role confusion
+- authorization issues
+- architecture coupling
+- maintainability problems
+
+
+CORRECT FIX
+-----------
+
+Create dedicated admin APIs.
+
+GOOD:
+
+/admin/polls/<poll_id>/candidates
+
+/admin/polls/<poll_id>/voters
+
+/admin/polls/<poll_id>/parties
+
+
+=====================================
+2. TEMPLATE/API URL CONFLICT
+=====================================
+
+PROBLEM:
+--------
+
+Some template routes and API routes
+share similar URLs.
+
+Example:
+
+GET /admin/polls/<id>/results
+
+used for:
+- template rendering
+- JSON API
+
+
+WHY THIS IS BAD
+---------------
+
+Can create:
+- route conflicts
+- confusion
+- accidental JSON rendering
+
+
+CORRECT FIX
+-----------
+
+Use:
+
+Template Routes:
+----------------
+
+/admin/polls/<id>/results-page
+
+/admin/polls/<id>/view-result
+
+API Routes:
+------------
+
+/admin/polls/<id>/results
+
+
+=====================================
+3. JWT STORAGE ISSUE
+=====================================
+
+CURRENT:
+--------
+
+Token stored in:
+
+localStorage
+
+
+RISK:
+-----
+
+Vulnerable to XSS.
+
+
+BETTER:
+-------
+
+Use:
+- HttpOnly cookies
+
+But for learning project:
+localStorage is acceptable.
+
+
+=====================================
+4. PASSWORD ISSUE
+=====================================
+
+CURRENT:
+--------
+
+CSV stores raw passwords.
+
+
+RISK:
+-----
+
+Real systems NEVER store raw passwords.
+
+
+BETTER:
+-------
+
+Admin uploads:
+- temporary password
+OR
+- random password generator
+OR
+- password reset email
+
+
+For learning project:
+acceptable.
+
+
+=====================================
+5. MISSING PAGINATION
+=====================================
+
+CURRENT:
+--------
+
+All polls/voters/candidates load together.
+
+
+RISK:
+-----
+
+Large data performance issue.
+
+
+FUTURE IMPROVEMENT:
+-------------------
+
+Add:
+- pagination
+- search
+- filters
+
+
+=====================================
+6. MISSING ROLE PAGE PROTECTION
+=====================================
+
+CURRENT:
+--------
+
+Frontend routes can open directly.
+
+
+Example:
+--------
+
+/admin/dashboard
+
+
+WITHOUT:
+--------
+
+checking JWT role before rendering.
+
+
+BETTER:
+-------
+
+Add:
+- session auth
+OR
+- frontend auth guard
+
+
+=====================================
+7. BUSINESS LOGIC LEAKAGE
+=====================================
+
+CURRENT:
+--------
+
+Some validation still exists in frontend.
+
+
+REMEMBER:
+---------
+
+Frontend validation is ONLY convenience.
+
+REAL validation MUST remain:
+
+- service layer
+- backend
+
+
+=====================================
+8. CHART DUPLICATION
+=====================================
+
+CURRENT:
+--------
+
+Chart rendering repeated in:
+- admin result page
+- voter result page
+
+
+BETTER:
+-------
+
+Reusable JS utility.
+
+
+NOT CRITICAL.
+
+
+=====================================
+9. POLL STATUS CONTROL
+=====================================
+
+GOOD DESIGN:
+------------
+
+CREATED
+    ↓
+ACTIVE
+    ↓
+CLOSED
+    ↓
+RESULT_DECLARED
+
+
+CURRENT ISSUE:
+--------------
+
+result_declared flag separate from status.
+
+
+BETTER:
+-------
+
+Single status enum:
+
+CREATED
+ACTIVE
+CLOSED
+RESULT_DECLARED
+
+
+Cleaner design.
+
+
+=====================================
+10. MISSING DATABASE INDEXES
+=====================================
+
+Should add indexes on:
+
+- voter.email
+- votes.poll_id
+- votes.candidate_id
+- poll_voters.poll_id
+
+
+IMPORTANT for scaling.
+
+
+=====================================
+11. DUPLICATE QUERYING
+=====================================
+
+CURRENT:
+--------
+
+Some pages fetch ALL poll data
+then filter in frontend.
+
+
+BAD:
+----
+
+Wasteful.
+
+
+BETTER:
+-------
+
+Dedicated endpoint:
+
+/admin/polls/<id>
+
+
+Already partially fixed.
+
+
+=====================================
+12. MISSING TRANSACTION ROLLBACK
+=====================================
+
+CURRENT:
+--------
+
+Exceptions during commit
+may leave dirty session.
+
+
+BETTER:
+-------
+
+db.session.rollback()
+
+
+inside error handling.
+
+
+IMPORTANT.
+
+
+=====================================
+13. FILE UPLOAD VALIDATION
+=====================================
+
+CURRENT:
+--------
+
+Only extension validation.
+
+
+BETTER:
+-------
+
+Validate:
+- MIME type
+- CSV columns
+- malformed rows
+
+
+=====================================
+14. MISSING CSRF PROTECTION
+=====================================
+
+CURRENT:
+--------
+
+No CSRF protection.
+
+
+For JWT APIs:
+acceptable.
+
+For forms:
+should use Flask-WTF CSRF.
+
+
+=====================================
+15. OVERALL PROJECT QUALITY
+=====================================
+
+FINAL VERDICT:
+--------------
+
+Project architecture is GOOD.
+
+Strong points:
+--------------
+
+✔ Modular
+✔ OOP
+✔ Blueprint Structure
+✔ Service Layer
+✔ Validation
+✔ Logging
+✔ Error Handling
+✔ Multi Poll Design
+✔ Proper Normalization
+✔ Duplicate Prevention
+✔ CSV Upload
+✔ Dynamic Frontend
+✔ Poll Workflow
+
+This is now a strong intermediate-level
+Flask portfolio project.
